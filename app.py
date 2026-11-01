@@ -133,8 +133,9 @@ def procesar_pedido(data):
         qr_path = f"qr_{codigo_unico}.png"
         qr_img.save(qr_path)
 
-        # Guardar en Google Sheets
-        sheet.append_row([nombre, correo, productos, codigo_unico, total, "-", fecha, "NO"])
+        # Guardar en Google Sheets (incluyendo order_id para poder recuperar el código)
+        order_id = str(data.get("id", ""))
+        sheet.append_row([nombre, correo, productos, codigo_unico, total, "-", fecha, "NO", order_id])
 
         # Enviar email
         send_email_with_qr(
@@ -231,6 +232,26 @@ def send_email_with_qr(to_email, nombre, producto, qr_path, codigo_unico, monto,
 
     response = resend.Emails.send(params)
     print(f"📧 Email HTML enviado a {to_email} — ID: {response.get('id', 'N/A')}")
+
+
+# =========================
+# 🔍 OBTENER CÓDIGO POR ORDER ID
+# =========================
+@app.route("/codigo/<order_id>", methods=["GET"])
+def obtener_codigo(order_id):
+    try:
+        # Columna 9 tiene el order_id, columna 4 tiene el código único
+        order_ids = sheet.col_values(9)
+        if str(order_id) not in order_ids:
+            return jsonify({"status": "pending", "message": "Código aún no generado"}), 202
+
+        row = order_ids.index(str(order_id)) + 1
+        codigo = sheet.cell(row, CODE_COL).value
+        return jsonify({"status": "ok", "codigo": codigo}), 200
+
+    except Exception as e:
+        print("Error en /codigo:", e)
+        return jsonify({"status": "error", "message": "Error interno"}), 500
 
 
 # =========================
