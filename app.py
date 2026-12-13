@@ -46,7 +46,7 @@ except Exception as e:
 # =========================
 # 🗄️ BASE DE DATOS SQLite
 # =========================
-DB_PATH = os.path.join(os.path.dirname(__file__), "manyoffers.db")
+DB_PATH = os.path.join("/data", "manyoffers.db")
 
 def get_db():
     conn = sqlite3.connect(DB_PATH)
