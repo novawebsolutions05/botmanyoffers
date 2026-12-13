@@ -1,13 +1,7 @@
 flask
-google-auth
-google-auth-oauthlib
-google-auth-httplib2
-google-api-python-client
+flask-cors
 gunicorn
 qrcode
 pillow
-Flask-Cors
-gspread
-oauth2client
 resend
 python-dotenv

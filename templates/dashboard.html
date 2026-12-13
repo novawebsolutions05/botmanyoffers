@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% block title %}Mi Panel — {{ establecimiento.nombre }}{% endblock %}
+
+{% block navbar %}
+<nav class="navbar">
+  <a href="/dashboard" class="navbar-brand">
+    <img src="https://manyoffers.shop/wp-content/uploads/2026/08/Logo-escogido-Many-Offers-v.png" alt="Many Offers"/>
+  </a>
+  <div class="navbar-links">
+    <a href="/dashboard" class="active">📊 Mi Panel</a>
+    <a href="/web">🎫 Validar Cupón</a>
+    <a href="/logout" style="color:#d0473e;">Cerrar sesión</a>
+  </div>
+  <span class="navbar-user">🏪 {{ establecimiento.nombre }}</span>
+</nav>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+  .progress-bar-wrap {
+    background: #ebebeb;
+    border-radius: 20px;
+    height: 10px;
+    overflow: hidden;
+    margin-top: 8px;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    border-radius: 20px;
+    background: linear-gradient(90deg, #14854e, #5ac2fa);
+    transition: width .4s;
+  }
+  .table-codigo {
+    font-family: monospace;
+    font-weight: 700;
+    font-size: 14px;
+    color: #221c5b;
+    letter-spacing: 2px;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Alerta de vencimiento -->
+{% if dias_restantes <= 15 %}
+<div class="alert alert-{{ 'error' if dias_restantes <= 5 else 'warning' }}">
+  {% if dias_restantes <= 0 %}
+    ❌ Tu contrato ha vencido. Contacta a Many Offers para renovar.
+  {% else %}
+    ⚠️ Tu contrato vence en <strong>{{ dias_restantes }} días</strong>. Contacta a Many Offers para renovar.
+  {% endif %}
+</div>
+{% endif %}
+
+<!-- Stats -->
+<div class="stats-grid">
+  <div class="stat-card orange">
+    <div class="stat-label">Cupones vendidos</div>
+    <div class="stat-value">{{ vendidos }}</div>
+    <div class="stat-sub">Total de tu establecimiento</div>
+  </div>
+  <div class="stat-card green">
+    <div class="stat-label">Cupones canjeados</div>
+    <div class="stat-value">{{ canjeados }}</div>
+    <div class="stat-sub">{{ ((canjeados / vendidos * 100) | int) if vendidos > 0 else 0 }}% de los vendidos</div>
+  </div>
+  <div class="stat-card blue">
+    <div class="stat-label">Pendientes de canjear</div>
+    <div class="stat-value">{{ vendidos - canjeados }}</div>
+    <div class="stat-sub">Cupones activos</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Días de contrato</div>
+    <div class="stat-value" style="color: {{ '#c10000' if dias_restantes <= 5 else ('#856404' if dias_restantes <= 15 else '#14854e') }};">
+      {{ dias_restantes }}
+    </div>
+    <div class="stat-sub">Vence: {{ establecimiento.fecha_vencimiento[:10] }}</div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" style="width: {{ [[(dias_restantes / 90 * 100)|int, 0]|max, 100]|min }}%;
+        background: {{ '#ff3b3b' if dias_restantes <= 5 else ('#ffc107' if dias_restantes <= 15 else 'linear-gradient(90deg,#14854e,#5ac2fa)') }};"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Acceso rápido al validador -->
+<div style="margin-bottom:24px;">
+  <a href="/web" class="btn btn-primary" style="font-size:15px; padding:14px 28px;">
+    🎫 Ir al Validador de Cupones →
+  </a>
+</div>
+
+<!-- Tabla de cupones -->
+<div class="card">
+  <div class="card-header">📋 Historial de Cupones — {{ establecimiento.nombre }}</div>
+  <div class="card-body" style="padding:0;">
+    {% if cupones %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Cliente</th>
+            <th>Producto</th>
+            <th>Código</th>
+            <th>Monto</th>
+            <th>Fecha</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in cupones %}
+          <tr>
+            <td>
+              <strong>{{ c.cliente_nombre }}</strong><br>
+              <span style="color:#676565; font-size:11px;">{{ c.cliente_email }}</span>
+            </td>
+            <td style="max-width:200px; font-size:12px;">{{ c.producto }}</td>
+            <td><span class="table-codigo">{{ c.codigo }}</span></td>
+            <td style="font-weight:700; color:#14854e;">${{ c.monto }}</td>
+            <td style="font-size:12px; color:#676565;">{{ c.fecha }}</td>
+            <td>
+              {% if c.canjeado %}
+                <span class="badge badge-success">✅ Canjeado</span>
+              {% else %}
+                <span class="badge badge-warning">⏳ Pendiente</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div style="padding:40px; text-align:center; color:#676565;">
+      <p style="font-size:40px; margin-bottom:12px;">🎫</p>
+      <p style="font-size:16px; font-weight:600;">Aún no hay cupones registrados</p>
+      <p style="font-size:13px; margin-top:4px;">Los cupones aparecerán aquí cuando los clientes realicen compras.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+{% endblock %}

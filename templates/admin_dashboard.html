@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+{% block title %}Panel Admin — Many Offers{% endblock %}
+
+{% block navbar %}
+<nav class="navbar">
+  <a href="/admin" class="navbar-brand">
+    <img src="https://manyoffers.shop/wp-content/uploads/2026/08/Logo-escogido-Many-Offers-v.png" alt="Many Offers"/>
+  </a>
+  <div class="navbar-links">
+    <a href="/admin" class="active">👑 Admin</a>
+    <a href="/admin/logout" style="color:#d0473e;">Cerrar sesión</a>
+  </div>
+  <span class="navbar-user">👑 Administrador</span>
+</nav>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+  .tabs { display:flex; gap:4px; margin-bottom:24px; border-bottom:2px solid #ebebeb; padding-bottom:0; }
+  .tab-btn {
+    padding:10px 20px; background:none; border:none; font-size:14px; font-weight:600;
+    color:#676565; cursor:pointer; border-bottom:3px solid transparent; margin-bottom:-2px;
+    font-family:inherit;
+  }
+  .tab-btn.active { color:#221c5b; border-bottom-color:#221c5b; }
+  .tab-content { display:none; }
+  .tab-content.active { display:block; }
+  .est-card {
+    background:white; border-radius:10px; padding:18px 20px;
+    box-shadow:0 2px 8px rgba(0,0,0,0.07); margin-bottom:12px;
+    display:flex; align-items:center; gap:16px; flex-wrap:wrap;
+  }
+  .est-info { flex:1; min-width:200px; }
+  .est-name { font-size:16px; font-weight:700; color:#111; }
+  .est-email { font-size:12px; color:#676565; margin-top:2px; }
+  .est-actions { display:flex; gap:8px; flex-wrap:wrap; }
+  .dias-badge {
+    display:inline-block; padding:4px 12px; border-radius:20px;
+    font-size:12px; font-weight:700;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Stats globales -->
+<div class="stats-grid">
+  <div class="stat-card blue">
+    <div class="stat-label">Establecimientos totales</div>
+    <div class="stat-value">{{ total_est }}</div>
+    <div class="stat-sub">{{ aprobados }} aprobados · {{ total_est - aprobados }} pendientes</div>
+  </div>
+  <div class="stat-card orange">
+    <div class="stat-label">Cupones vendidos</div>
+    <div class="stat-value">{{ total_cupones }}</div>
+    <div class="stat-sub">Total histórico</div>
+  </div>
+  <div class="stat-card green">
+    <div class="stat-label">Cupones canjeados</div>
+    <div class="stat-value">{{ total_canjeados }}</div>
+    <div class="stat-sub">{{ ((total_canjeados / total_cupones * 100)|int) if total_cupones > 0 else 0 }}% de los vendidos</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Pendientes de canjear</div>
+    <div class="stat-value">{{ total_cupones - total_canjeados }}</div>
+    <div class="stat-sub">Cupones activos</div>
+  </div>
+</div>
+
+<!-- Tabs -->
+<div class="tabs">
+  <button class="tab-btn active" onclick="showTab('establecimientos', this)">🏪 Establecimientos ({{ total_est }})</button>
+  <button class="tab-btn" onclick="showTab('cupones', this)">🎫 Todos los Cupones ({{ total_cupones }})</button>
+</div>
+
+<!-- Tab Establecimientos -->
+<div id="tab-establecimientos" class="tab-content active">
+  {% if establecimientos %}
+    {% for est in establecimientos %}
+      {% set dias = ((est.fecha_vencimiento[:10] | string) | replace('-', '') | int) %}
+      {% set vencimiento = est.fecha_vencimiento[:10] %}
+      <div class="est-card">
+        <div style="font-size:36px;">🏪</div>
+        <div class="est-info">
+          <div class="est-name">{{ est.nombre }}</div>
+          <div class="est-email">{{ est.email }}</div>
+          <div style="margin-top:6px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            {% if est.aprobado %}
+              <span class="badge badge-success">✅ Aprobado</span>
+            {% else %}
+              <span class="badge badge-warning">⏳ Pendiente aprobación</span>
+            {% endif %}
+            <span style="font-size:12px; color:#676565;">
+              Registro: {{ est.fecha_registro[:10] }}
+            </span>
+            <span style="font-size:12px; color:#676565;">
+              Vence: <strong>{{ vencimiento }}</strong>
+            </span>
+            {% set dias_rest = ((est.fecha_vencimiento | string)[:10]) %}
+            <span class="dias-badge" style="
+              {% if est.fecha_vencimiento < now.strftime('%Y-%m-%d %H:%M:%S') %}
+                background:#ffd4d4; color:#c10000;
+              {% elif est.fecha_vencimiento < (now + timedelta(days=15)).strftime('%Y-%m-%d %H:%M:%S') %}
+                background:#fff3cd; color:#856404;
+              {% else %}
+                background:#d4f7d4; color:#008f24;
+              {% endif %}
+            ">
+              {% set diff = ((est.fecha_vencimiento[:10] | replace('-00','-01'))) %}
+              ⏱ {{ est.fecha_vencimiento[:10] }}
+            </span>
+          </div>
+        </div>
+        <div class="est-actions">
+          {% if not est.aprobado %}
+            <a href="/admin/aprobar/{{ est.id }}" class="btn btn-success btn-sm">✅ Aprobar</a>
+            <a href="/admin/rechazar/{{ est.id }}" class="btn btn-danger btn-sm"
+               onclick="return confirm('¿Eliminar este establecimiento?')">🗑 Rechazar</a>
+          {% else %}
+            <a href="/admin/renovar/{{ est.id }}" class="btn btn-primary btn-sm">🔄 Renovar 3 meses</a>
+            <a href="/admin/rechazar/{{ est.id }}" class="btn btn-secondary btn-sm"
+               onclick="return confirm('¿Eliminar este establecimiento?')">🗑 Eliminar</a>
+          {% endif %}
+        </div>
+      </div>
+    {% endfor %}
+  {% else %}
+    <div style="text-align:center; padding:40px; color:#676565;">
+      <p style="font-size:40px;">🏪</p>
+      <p style="font-weight:600; margin-top:8px;">No hay establecimientos registrados aún</p>
+    </div>
+  {% endif %}
+</div>
+
+<!-- Tab Cupones -->
+<div id="tab-cupones" class="tab-content">
+  <div class="card">
+    <div class="card-body" style="padding:0;">
+      {% if cupones %}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Cliente</th>
+              <th>Establecimiento</th>
+              <th>Producto</th>
+              <th>Código</th>
+              <th>Monto</th>
+              <th>Fecha</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for c in cupones %}
+            <tr>
+              <td>
+                <strong>{{ c.cliente_nombre }}</strong><br>
+                <span style="font-size:11px; color:#676565;">{{ c.cliente_email }}</span>
+              </td>
+              <td>
+                <span class="badge badge-info">{{ c.establecimiento or 'General' }}</span>
+              </td>
+              <td style="max-width:180px; font-size:12px;">{{ c.producto }}</td>
+              <td style="font-family:monospace; font-weight:700; color:#221c5b; letter-spacing:2px;">{{ c.codigo }}</td>
+              <td style="font-weight:700; color:#14854e;">${{ c.monto }}</td>
+              <td style="font-size:12px; color:#676565;">{{ c.fecha }}</td>
+              <td>
+                {% if c.canjeado %}
+                  <span class="badge badge-success">✅ Canjeado</span>
+                {% else %}
+                  <span class="badge badge-warning">⏳ Pendiente</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div style="padding:40px; text-align:center; color:#676565;">
+        <p style="font-size:40px;">🎫</p>
+        <p style="font-weight:600; margin-top:8px;">No hay cupones registrados aún</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<script>
+function showTab(tab, btn) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  btn.classList.add('active');
+}
+</script>
+
+{% endblock %}

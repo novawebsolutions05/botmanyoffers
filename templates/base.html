@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}Many Offers{% endblock %}</title>
+  <link href="https://fonts.googleapis.com/css2?family=AR+One+Sans:wght@400;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'AR One Sans', Arial, sans-serif;
+      background: #f5f5f5;
+      color: #333;
+      min-height: 100vh;
+    }
+    /* NAV */
+    .navbar {
+      background: #221c5b;
+      border-bottom: 4px solid #d0473e;
+      padding: 0 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+    }
+    .navbar-brand img {
+      height: 42px;
+      background: white;
+      border-radius: 6px;
+      padding: 4px 10px;
+    }
+    .navbar-links { display: flex; gap: 8px; align-items: center; }
+    .navbar-links a {
+      color: #faf8f8;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 6px;
+      transition: background .2s;
+    }
+    .navbar-links a:hover { background: rgba(255,255,255,0.12); }
+    .navbar-links a.active { background: #d0473e; }
+    .navbar-user {
+      color: #5ac2fa;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 12px;
+      background: rgba(90,194,250,0.12);
+      border-radius: 20px;
+    }
+    /* MAIN */
+    .main { max-width: 1100px; margin: 32px auto; padding: 0 20px; }
+    /* CARDS */
+    .card {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+      overflow: hidden;
+    }
+    .card-header {
+      background: #221c5b;
+      color: white;
+      padding: 18px 24px;
+      font-size: 16px;
+      font-weight: 700;
+      border-bottom: 3px solid #d0473e;
+    }
+    .card-body { padding: 24px; }
+    /* STAT CARDS */
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .stat-card {
+      background: white;
+      border-radius: 12px;
+      padding: 20px 24px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+      border-left: 5px solid #d0473e;
+    }
+    .stat-card.green  { border-left-color: #14854e; }
+    .stat-card.blue   { border-left-color: #221c5b; }
+    .stat-card.orange { border-left-color: #d0473e; }
+    .stat-label { font-size: 11px; font-weight: 700; color: #676565; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+    .stat-value { font-size: 32px; font-weight: 700; color: #111; }
+    .stat-sub   { font-size: 12px; color: #676565; margin-top: 4px; }
+    /* BUTTONS */
+    .btn {
+      display: inline-block;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      transition: opacity .2s;
+    }
+    .btn:hover { opacity: .85; }
+    .btn-primary   { background: #221c5b; color: white; }
+    .btn-danger    { background: #d0473e; color: white; }
+    .btn-success   { background: #14854e; color: white; }
+    .btn-secondary { background: #ebebeb; color: #111; }
+    .btn-sm        { padding: 6px 12px; font-size: 12px; }
+    /* TABLE */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    thead th { background: #f5f5f5; color: #221c5b; font-weight: 700; padding: 12px 14px; text-align: left; border-bottom: 2px solid #ebebeb; }
+    tbody td { padding: 11px 14px; border-bottom: 1px solid #f0f0f0; color: #333; vertical-align: middle; }
+    tbody tr:hover { background: #fafafa; }
+    /* BADGES */
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+    }
+    .badge-success  { background: #d4f7d4; color: #008f24; }
+    .badge-danger   { background: #ffd4d4; color: #c10000; }
+    .badge-warning  { background: #fff3cd; color: #856404; }
+    .badge-info     { background: #cce5ff; color: #004085; }
+    /* ALERTS */
+    .alert {
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .alert-success { background: #d4f7d4; color: #008f24; border-left: 4px solid #00c634; }
+    .alert-error   { background: #ffd4d4; color: #c10000; border-left: 4px solid #ff3b3b; }
+    .alert-warning { background: #fff3cd; color: #856404; border-left: 4px solid #ffc107; }
+    /* FORMS */
+    .form-group { margin-bottom: 18px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 600; color: #333; margin-bottom: 6px; }
+    .form-group input {
+      width: 100%;
+      padding: 11px 14px;
+      border: 2px solid #ebebeb;
+      border-radius: 8px;
+      font-size: 15px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color .2s;
+    }
+    .form-group input:focus { border-color: #221c5b; }
+    /* FOOTER */
+    .footer {
+      text-align: center;
+      padding: 24px;
+      color: #676565;
+      font-size: 12px;
+      margin-top: 40px;
+    }
+  </style>
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+  {% block navbar %}{% endblock %}
+  <div class="main">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="alert alert-{{ 'error' if category == 'error' else ('warning' if category == 'warning' else 'success') }}">
+          {{ message }}
+        </div>
+      {% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </div>
+  <div class="footer">© 2026 Many Offers · <a href="https://manyoffers.shop" style="color:#221c5b;">manyoffers.shop</a></div>
+</body>
+</html>
